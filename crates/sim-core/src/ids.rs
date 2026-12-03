@@ -37,6 +37,10 @@ dense_id!(
     /// A country (tag).
     CountryId
 );
+dense_id!(
+    /// An army. Ids are assigned in creation order and never reused.
+    ArmyId
+);
 
 #[cfg(test)]
 mod tests {
