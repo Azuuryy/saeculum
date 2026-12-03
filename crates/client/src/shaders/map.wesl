@@ -2,7 +2,7 @@
 // texel (id = r | g << 8 | b << 16, alpha 0 for water); the lookup table holds
 // one colour per location, laid out 256 entries per row.
 
-import package::mesh2d::vertex_output::VertexOutput;
+import bevy_sprite_render::mesh2d::vertex_output::VertexOutput;
 
 @group(constants::MATERIAL_BIND_GROUP) @binding(0) var id_map: texture_2d<f32>;
 @group(constants::MATERIAL_BIND_GROUP) @binding(1) var lut: texture_2d<f32>;
