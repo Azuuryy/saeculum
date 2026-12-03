@@ -11,3 +11,5 @@ workspace = true
 [dependencies]
 sim-core.workspace = true
 sim-data.workspace = true
+anyhow.workspace = true
+clap.workspace = true

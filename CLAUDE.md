@@ -41,7 +41,7 @@ crates/
 
 ## Current milestone
 
-Milestone 1 — see `docs/design.md#milestones`. Update this line when a milestone closes.
+Milestone 3 — see `docs/design.md#milestones`. Update this line when a milestone closes.
 
 ## Commands
 
