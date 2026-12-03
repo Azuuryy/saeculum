@@ -1,0 +1,7 @@
+/target
+**/*.rs.bk
+.DS_Store
+.idea/
+.vscode/
+# Downloaded source data (Natural Earth, Wikidata) is cached here, never committed.
+/data/cache/
