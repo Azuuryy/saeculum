@@ -1,6 +1,5 @@
-//! Tick schedule. Only the daily cache refresh and the weekly economy exist so far;
-//! movement, combat and monthly aggregates come in later milestones and must follow
-//! the same rules.
+//! Tick schedule. Daily: cache refresh, then armies (movement, battles, sieges).
+//! Weekly: economy. Every daily system must touch active objects only.
 
 use crate::date::DAYS_PER_WEEK;
 use crate::world::World;
@@ -11,6 +10,7 @@ impl World {
         self.date.day += 1;
         // Daily: refresh cached modifiers of dirty locations. Cheap when nothing changed.
         self.rebuild_derived();
+        self.advance_armies();
         if self.date.day % DAYS_PER_WEEK == 0 {
             self.weekly_economy();
         }

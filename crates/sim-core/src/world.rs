@@ -3,7 +3,10 @@
 //! Fields are private so that every change goes through methods that keep the
 //! derived caches (`tax_multiplier`, dirty flags) consistent.
 
+use std::collections::{BTreeMap, BTreeSet};
+
 use crate::adjacency::AdjacencyCsr;
+use crate::army::Army;
 use crate::command::Command;
 use crate::date::Date;
 use crate::ids::{CountryId, LocId};
@@ -50,6 +53,20 @@ pub struct World {
     pub(crate) tax_multiplier: Vec<f32>,
     pub(crate) income: Vec<f32>,
     pub(crate) dirty: Vec<bool>,
+    // Armies. `armies` is indexed by `ArmyId` and never shrinks.
+    pub(crate) armies: Vec<Army>,
+    /// Sorted ids of armies that may move or besiege. A superset of the real set:
+    /// stale entries are dropped the next day they are visited.
+    pub(crate) army_active: Vec<u32>,
+    /// Living armies present at each location, indexed by `LocId`.
+    pub(crate) army_at: Vec<Vec<u32>>,
+    /// Siege progress per location, indexed by `LocId`. Reset when a siege starts.
+    pub(crate) siege_progress: Vec<f32>,
+    /// Peace pairs `(low, high)`, kept ordered so iteration is deterministic.
+    pub(crate) peace: BTreeSet<(u32, u32)>,
+    /// Shortest routes by `(from, to)`. Derived from the static adjacency, so it
+    /// never needs invalidation. Not part of the checksum.
+    pub(crate) route_cache: BTreeMap<(u32, u32), Vec<LocId>>,
 }
 
 impl World {
@@ -97,6 +114,12 @@ impl World {
             tax_multiplier: vec![1.0; n],
             income: vec![0.0; n],
             dirty: vec![true; n],
+            armies: Vec::new(),
+            army_active: Vec::new(),
+            army_at: vec![Vec::new(); n],
+            siege_progress: vec![0.0; n],
+            peace: BTreeSet::new(),
+            route_cache: BTreeMap::new(),
         };
         world.rebuild_derived();
         Ok(world)
@@ -182,6 +205,13 @@ impl World {
                     }
                 }
             }
+            Command::RaiseArmy {
+                owner,
+                loc,
+                strength,
+            } => self.raise_army(owner, loc, strength)?,
+            Command::MoveArmy { army, to } => self.move_army(army, to)?,
+            Command::MakePeace { a, b } => self.make_peace(a, b)?,
         }
         Ok(())
     }
@@ -217,10 +247,29 @@ impl World {
         for cash in &self.treasury {
             h.write(&cash.to_bits().to_le_bytes());
         }
+        for army in &self.armies {
+            h.write(&army.owner.0.to_le_bytes());
+            h.write(&army.loc.0.to_le_bytes());
+            h.write(&army.strength.to_bits().to_le_bytes());
+            h.write(&[army.state as u8]);
+            h.write(&army.days_on_edge.to_le_bytes());
+            h.write(&(army.next as u64).to_le_bytes());
+            h.write(&(army.route.len() as u64).to_le_bytes());
+            for stop in &army.route {
+                h.write(&stop.0.to_le_bytes());
+            }
+        }
+        for progress in &self.siege_progress {
+            h.write(&progress.to_bits().to_le_bytes());
+        }
+        for (a, b) in &self.peace {
+            h.write(&a.to_le_bytes());
+            h.write(&b.to_le_bytes());
+        }
         h.finish()
     }
 
-    fn check_country(&self, c: CountryId) -> Result<(), WorldError> {
+    pub(crate) fn check_country(&self, c: CountryId) -> Result<(), WorldError> {
         if c.index() < self.n_countries {
             Ok(())
         } else {
