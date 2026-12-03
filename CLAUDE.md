@@ -51,8 +51,13 @@ cargo test --workspace                        # run all tests
 cargo fmt --all --check                       # formatting (CI enforces)
 cargo clippy --workspace --all-targets -- -D warnings   # lints (CI enforces)
 cargo run -p sim-bench --release              # headless tick-time benchmark (Milestone 2)
-cargo run -p map-builder --release            # build map data (Milestone 1)
+cargo run -p map-builder --release            # build map data into assets/map/europe (see --help)
 cargo run -p client --release                 # game client (Milestone 3)
 ```
+
+`map-builder` downloads Natural Earth GeoJSON into `data/cache/` on first run
+(`--offline` to forbid it) and writes `map.ron`, `locations.png` (location id in RGB)
+and `preview.png`. Extent (`--bbox`) and `--locations` are parameters. Output is
+deterministic and git-ignored.
 
 CI (`.github/workflows/ci.yml`) runs fmt, clippy and tests with warnings as errors.

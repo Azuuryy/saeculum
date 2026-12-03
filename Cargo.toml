@@ -11,6 +11,14 @@ publish = false
 [workspace.dependencies]
 sim-core = { path = "crates/sim-core" }
 sim-data = { path = "crates/sim-data" }
+anyhow = "1.0.105"
+clap = { version = "4.6.10", features = ["derive"] }
+image = { version = "0.25.10", default-features = false, features = ["png"] }
+rayon = "1.12.0"
+ron = "0.12.3"
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+ureq = "3.5.2"
 
 [workspace.lints.rust]
 unsafe_code = "forbid"
