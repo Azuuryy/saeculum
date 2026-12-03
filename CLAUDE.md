@@ -37,7 +37,7 @@ crates/
   client        Bevy: location-ID shader map, egui panels
 ```
 
-`client` does not depend on Bevy yet; it is added in Milestone 3 so CI stays fast.
+`client` does not depend on Bevy yet; it is added in Milestone 3 so the pre-commit checks stay fast.
 
 ## Current milestone
 
@@ -46,10 +46,11 @@ Milestone 3 — see `docs/design.md#milestones`. Update this line when a milesto
 ## Commands
 
 ```sh
+git config core.hooksPath .githooks          # once per clone: enable the pre-commit checks
 cargo build --workspace                       # build everything
 cargo test --workspace                        # run all tests
-cargo fmt --all --check                       # formatting (CI enforces)
-cargo clippy --workspace --all-targets -- -D warnings   # lints (CI enforces)
+cargo fmt --all --check                       # formatting (pre-commit enforces)
+cargo clippy --workspace --all-targets -- -D warnings   # lints (pre-commit enforces)
 cargo run -p sim-bench --release              # headless tick-time benchmark (Milestone 2)
 cargo run -p map-builder --release            # build map data into assets/map/europe (see --help)
 cargo run -p client --release                 # game client (Milestone 3)
@@ -60,4 +61,5 @@ cargo run -p client --release                 # game client (Milestone 3)
 and `preview.png`. Extent (`--bbox`) and `--locations` are parameters. Output is
 deterministic and git-ignored.
 
-CI (`.github/workflows/ci.yml`) runs fmt, clippy and tests with warnings as errors.
+`.githooks/pre-commit` runs fmt, clippy and tests with warnings as errors before each commit.
+There is no CI: the hook is the gate. Use `git commit --no-verify` only in an emergency.
