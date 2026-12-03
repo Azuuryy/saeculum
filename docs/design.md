@@ -119,6 +119,14 @@ Pathfinding uses precomputed adjacency and per-tick route caches.
 - Locations: Voronoi partition around settlements, clipped to land.
 - Output: location-ID texture, adjacency graph, hierarchy files. The game loads only the output.
 - Region extent and target location count are build parameters (Europe first at ~1,500 locations, denser and world later).
+- v0 (implemented): seeds are Natural Earth populated places (largest first) plus
+  evenly spaced filler points, all one common spacing apart, which is bisected to hit the
+  target count. Voronoi is computed on an equal-area raster (LAEA), so clipping to land is
+  free. Cut-off fragments join their longest-border neighbour, slivers are dropped,
+  islands link to the mainland via strait edges (crossings under 40 km, plus the shortest
+  crossings needed to connect the graph). Provinces, areas and regions are grown by
+  contiguous clustering that never crosses a modern country (provinces, areas) or
+  Natural Earth subregion (regions). Wikidata seeds are a follow-up.
 
 ## 9. Client
 

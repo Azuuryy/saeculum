@@ -10,3 +10,5 @@ workspace = true
 
 [dependencies]
 sim-core.workspace = true
+ron.workspace = true
+serde.workspace = true
